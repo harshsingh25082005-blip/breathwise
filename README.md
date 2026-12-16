@@ -35,8 +35,8 @@ Open-Meteo is free for **non-commercial** use with attribution (shown in the foo
 
 ## Deploy (static, no build step)
 
-- **GitHub Pages**: push to a repo, then go to Settings → Pages → Source: *GitHub Actions*. `.github/workflows/pages.yml` tests and deploys on every push to `main`.
-- **Netlify**: drag the folder onto <https://app.netlify.com/drop>.
+- **Netlify** (hosts the live site): drag the folder onto <https://app.netlify.com/drop>, connect the repo, or run `npx netlify-cli deploy --prod --dir .`.
+- **GitHub Pages**: Settings → Pages → Source: *Deploy from a branch* (`main`, `/`). `.github/workflows/tests.yml` only runs the tests.
 - **Vercel**: `npx vercel --prod`.
 - **Cloudflare Pages**: `npx wrangler pages deploy .`
 
