@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://air-quality-api.open-meteo.com https://api.open-meteo.com https://geocoding-api.open-meteo.com https://api-bdc.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Breathwise: air quality &amp; the best time to go outside</title>
+  <meta name="description" content="Live air quality for any city with plain-language health advice: when it’s safe to run, let kids play or open the windows, the cleanest hours of the day, and how many cigarettes the air equals. US, India and EU AQI.">
+  <meta name="theme-color" content="#0e1116">
+  <meta property="og:title" content="Breathwise: is the air safe to go outside?">
+  <meta property="og:description" content="Live AQI, the cleanest hours today, and what it means for running, kids and open windows. Free, no ads.">
+  <meta property="og:image" content="https://harshsingh25082005-blip.github.io/breathwise/icons/og.png">
+  <meta property="og:url" content="https://harshsingh25082005-blip.github.io/breathwise/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./" aria-label="Breathwise home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h15a4 4 0 1 0-4-4" /><path d="M4 18h21a4 4 0 1 1-4 4" /><path d="M4 24h9" /></svg>
+        <span>Breathwise</span>
+      </a>
+      <form class="search" id="search" role="search" autocomplete="off">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <label for="q" class="sr-only">Search a city</label>
+        <input id="q" type="search" placeholder="Search any city…" aria-autocomplete="list" aria-controls="results" aria-expanded="false">
+        <ul id="results" class="results" role="listbox" hidden></ul>
+      </form>
+      <button class="btn locate" id="locate" type="button" title="Use my location">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+        <span>My location</span>
+      </button>
+      <div class="seg" role="group" aria-label="AQI scale" id="scale">
+        <button type="button" data-scale="us" title="US EPA AQI">US</button>
+        <button type="button" data-scale="in" title="India National AQI (CPCB)">IN</button>
+        <button type="button" data-scale="eu" title="European AQI">EU</button>
+      </div>
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch colour theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="hero" aria-live="polite">
+      <div class="wrap hero-grid">
+        <div class="now" id="now">
+          <p class="place"><span id="place-name">Loading…</span><span class="place-region" id="place-region"></span></p>
+          <p class="stamp" id="stamp"></p>
+          <div class="aqi-row">
+            <div class="aqi-num" id="aqi-num">--</div>
+            <div class="aqi-meta">
+              <span class="scale-name" id="scale-name">US AQI</span>
+              <span class="level" id="level">&nbsp;</span>
+            </div>
+          </div>
+          <p class="headline" id="headline">Fetching the latest air-quality model data…</p>
+          <div class="facts" id="facts"></div>
+        </div>
+        <div class="timeline card" id="timeline-card">
+          <div class="tl-head">
+            <h2>Next 48 hours</h2>
+            <p class="best" id="best"></p>
+          </div>
+          <div class="fig" id="timeline" role="img" aria-label="Hourly air quality forecast"></div>
+          <div class="tl-legend" id="legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="state" id="state" hidden></div>
+
+      <section class="grid" id="dashboard">
+        <article class="card activities" aria-labelledby="h-act">
+          <div class="card-head"><h2 id="h-act">Should I…</h2><span class="muted small">US EPA health guidance</span></div>
+          <ul id="activities" class="act-list"></ul>
+        </article>
+
+        
+
+        <article class="card pollutants" aria-labelledby="h-pol">
+          <div class="card-head"><h2 id="h-pol">What’s in the air</h2><span class="muted small">vs WHO guideline</span></div>
+          <ul id="pollutants" class="pol-list"></ul>
+        </article>
+
+        <article class="card weather" aria-labelledby="h-wx">
+          <h2 id="h-wx">Weather &amp; why</h2>
+          <div class="wx" id="wx"></div>
+          <ul class="notes" id="notes"></ul>
+        </article>
+
+        <article class="card cigs" aria-labelledby="h-cig">
+          <h2 id="h-cig">Breathing this air for a day ≈</h2>
+          <div class="cig-num"><b id="cig-num">–</b> <span>cigarettes</span></div>
+          <div class="cig-row" id="cig-row" aria-hidden="true"></div>
+          <p class="muted small" id="cig-note">Based on the last 24 hours of PM2.5, using Berkeley Earth’s rule of thumb (22 µg/m³ for a day ≈ 1 cigarette).</p>
+        </article>
+
+        <article class="card outlook" aria-labelledby="h-out">
+          <h2 id="h-out">5-day outlook</h2>
+          <div class="days" id="days"></div>
+        </article>
+
+        <article class="card places" aria-labelledby="h-places">
+          <div class="card-head"><h2 id="h-places">Your places</h2><button class="btn small" id="save-place" type="button">+ Save this place</button></div>
+          <ul class="place-list" id="place-list"></ul>
+          <p class="muted small">Compare cities at a glance. Saved on this device only.</p>
+        </article>
+      </section>
+
+      <section class="learn" aria-labelledby="h-learn">
+        <h2 id="h-learn">Protect yourself on bad-air days</h2>
+        <div class="learn-grid">
+          <div><h3>Wear the right mask</h3><p>Cloth and surgical masks do little against fine particles. A well-fitted <b>N95, KN95 or FFP2</b> filters over 90% of PM2.5. Fit matters more than brand: no gaps at the nose or cheeks.</p></div>
+          <div><h3>Clean the air indoors</h3><p>Keep windows closed when the AQI is high and run a HEPA purifier sized for the room. On a budget, a box fan with four MERV-13 filters taped into a cube (a “Corsi-Rosenthal box”) works remarkably well.</p></div>
+          <div><h3>Time your day</h3><p>Pollution swings hour by hour. In winter smog it’s often worst late at night and early morning, and better in the afternoon. Ozone does the opposite, peaking on sunny afternoons. Use the timeline above to pick your window.</p></div>
+          <div><h3>Avoid traffic</h3><p>Pollution is several times higher right next to busy roads. Walk or cycle on side streets and through parks, and keep car windows closed with the air on recirculate in heavy traffic.</p></div>
+          <div><h3>Know if you’re sensitive</h3><p>Children, older adults, pregnant people and anyone with asthma, COPD or heart disease feel effects at lower levels. Keep reliever medication handy and follow the “sensitive groups” advice.</p></div>
+          <div><h3>US vs India vs EU AQI</h3><p>The same air gets different numbers. India’s AQI (CPCB) uses 24-hour averages and wider bands, so 150 in India is “Moderate” while 150 in the US is “Unhealthy for sensitive groups”. Switch scales at the top.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p><b>Data:</b> air quality from the Copernicus Atmosphere Monitoring Service (CAMS) via <a href="https://open-meteo.com/" rel="noopener noreferrer" target="_blank">Open-Meteo</a> (CC BY 4.0); weather by Open-Meteo; place names by <a href="https://www.bigdatacloud.com/" rel="noopener noreferrer" target="_blank">BigDataCloud</a> and GeoNames.</p>
+      <p class="muted">These are model estimates on a grid of roughly 10–40 km, refreshed hourly. They show the general air over your area and can differ from a single nearby monitoring station. Not medical advice: if you have symptoms, follow your doctor’s guidance.</p>
+      <p class="muted">No accounts, no ads, no tracking. Your saved places stay on your device.</p>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
